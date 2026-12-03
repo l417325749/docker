@@ -1,0 +1,19 @@
+#
+# ** THIS IS AN AUTO-GENERATED FILE **
+#
+
+# Default Kibana configuration for docker target
+server.host: "0.0.0.0"
+server.shutdownTimeout: "5s"
+elasticsearch.hosts: [ "http://es:9200" ]
+elasticsearch.username: "kibana_system"
+elasticsearch.password: "elastic"
+monitoring.ui.container.elasticsearch.enabled: true
+
+# docker exec -it kibana /bin/sh
+# bin/kibana-encryption-keys generate --force
+xpack.encryptedSavedObjects.encryptionKey: a1e1f6978e5f48dc97da1a2a2b0a5b03
+xpack.reporting.encryptionKey: 642d4651ac76bad231234169a8a70613
+xpack.security.encryptionKey: 5af0b980220fa85e4fae2548ddc0da28
+
+i18n.locale: "zh-CN"

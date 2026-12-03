@@ -1,0 +1,719 @@
+services:
+  etcd:
+    # 使用官方 Etcd 镜像，支持 ARM64 架构（自动匹配本地架构）
+    image: kubesphere/etcd:v3.5.6 # bitnami 镜像对多架构支持较好，也可替换为官方镜像 'etcd:3.5'
+    container_name: etcd
+    restart: always
+    environment:
+      - ETCD_CORS=*
+      # 集群名称（单机版可随意命名）
+      - ETCD_NAME=etcd-node-1
+      # 监听客户端连接的地址（允许所有网络访问）
+      - ETCD_LISTEN_CLIENT_URLS=http://0.0.0.0:2379
+      # 对外公告的客户端连接地址（宿主机 IP 或 localhost，供外部访问）
+      - ETCD_ADVERTISE_CLIENT_URLS=http://localhost:2379
+      # 监听同伴通信的地址（单机版无需同伴，仍需配置）
+      - ETCD_LISTEN_PEER_URLS=http://0.0.0.0:2380
+      # 对外公告的同伴通信地址
+      - ETCD_INITIAL_ADVERTISE_PEER_URLS=http://etcd:2380
+      # 初始集群配置（单机版仅包含自身）
+      - ETCD_INITIAL_CLUSTER=etcd-node-1=http://etcd:2380
+      # 初始集群状态（new 表示新建集群）
+      - ETCD_INITIAL_CLUSTER_STATE=new
+      # 认证配置（单机版可选，这里禁用认证方便测试）
+      - ALLOW_NONE_AUTHENTICATION=yes
+    ports:
+      # 客户端通信端口（供应用访问）
+      - "2379:2379"
+      # 同伴通信端口（单机版也需暴露，不影响使用）
+      - "2380:2380"
+    #    volumes:
+    # 持久化存储 Etcd 数据（避免容器重启后数据丢失）
+    #      - ./data/etcd:/bitnami/etcd/data
+    networks:
+      - local
+
+  etcdkeeper:
+    image: cnyu/etcdkeeper:1.0.0
+    container_name: etcdkeeper
+    hostname: etcdkeeper
+    user: root
+    privileged: true
+    restart: always
+    tty: true
+    ports:
+      - "18888:8080"
+    networks:
+      - local
+
+  php-cli-73-swoole:
+    image: phpswoole/swoole:4.5-php7.3-alpine
+    container_name: php-cli-73-swoole
+    hostname: php-cli-73-swoole
+    user: root
+    privileged: true
+    restart: always
+    tty: true
+    ports:
+      - "12000-12100:12000-12100"
+    networks:
+      - local
+    depends_on:
+      - redis
+    volumes:
+      # 项目目录
+      - ${LOCAL_PROJECT_DIR}:${DOCKER_PROJECT_DIR}
+      # git密钥(启动容器输入一次,下次启动不用再输入)=
+      # git config --global user.name "xxx"
+      # git config --global user.email "xxx@gmail.com"
+      # git config --global http.sslVerify false
+      # git config --global credential.helper store
+      - ./data/php-cli-73-swoole-root:/root
+    working_dir: ${DOCKER_PROJECT_DIR}
+
+  php-cli-72:
+    image: lpblpb/php-cli:7.2
+    container_name: php-cli-72
+    hostname: php-cli-72
+    user: root
+    privileged: true
+    restart: always
+    tty: true
+    ports:
+      - "9500-9999:9500-9999"
+    networks:
+      - local
+    depends_on:
+      - redis
+    volumes:
+      # 项目目录
+      - ${LOCAL_PROJECT_DIR}:${DOCKER_PROJECT_DIR}
+      # git密钥(启动容器输入一次,下次启动不用再输入)=
+      # git config --global user.name "xxx"
+      # git config --global user.email "xxx@gmail.com"
+      # git config --global http.sslVerify false
+      # git config --global credential.helper store
+      - ./data/php-cli-72-root:/root
+    working_dir: ${DOCKER_PROJECT_DIR}
+
+  php-cli-82:
+    image: lpblpb/php-cli:8.2-gotask
+    container_name: php-cli-82
+    hostname: php-cli-82
+    user: root
+    privileged: true
+    restart: always
+    tty: true
+    ports:
+      - "9500-9999:9500-9999"
+    networks:
+      - local
+    depends_on:
+      - redis
+      - rabbitmq
+      - nacos
+    volumes:
+      # 项目目录
+      - ${LOCAL_PROJECT_DIR}:${DOCKER_PROJECT_DIR}
+      # git密钥(启动容器输入一次,下次启动不用再输入)=
+      # git config --global user.name "xxx"
+      # git config --global user.email "xxx@gmail.com"
+      # git config --global http.sslVerify false
+      # git config --global credential.helper store
+      - ./data/php-cli-82-root:/root
+    working_dir: ${DOCKER_PROJECT_DIR}
+
+  php-cli-84:
+    image: lpblpb/php-cli:8.4
+    container_name: php-cli-84
+    hostname: php-cli-84
+    user: root
+    privileged: true
+    restart: always
+    tty: true
+    ports:
+      - "10000-11000:10000-11000"
+    networks:
+      - local
+    depends_on:
+      - redis
+      - rabbitmq
+      - nacos
+    volumes:
+      # 项目目录
+      - ${LOCAL_PROJECT_DIR}:${DOCKER_PROJECT_DIR}
+      # git密钥(输入一次,下次启动不用再输入)
+      # git config --global user.name "xxx"
+      # git config --global user.email "xxx@gmail.com"
+      # git config --global http.sslVerify false
+      # git config --global credential.helper store
+      - ./data/php-cli-84-root:/root
+    working_dir: ${DOCKER_PROJECT_DIR}
+
+  php-fpm-83:
+    image: lpblpb/php-fpm:8.3
+    container_name: php-fpm-83
+    hostname: php-fpm-83
+    user: root
+    privileged: true
+    restart: always
+    tty: true
+    networks:
+      - local
+    depends_on:
+      - redis
+    volumes:
+      - ${LOCAL_PROJECT_DIR}:${DOCKER_PROJECT_DIR}
+    working_dir: ${DOCKER_PROJECT_DIR}
+
+  php-fpm-74:
+    image: lpblpb/php-fpm:7.4
+    container_name: php-fpm-74
+    hostname: php-fpm-74
+    user: root
+    privileged: true
+    restart: always
+    tty: true
+    networks:
+      - local
+    depends_on:
+      - redis
+    volumes:
+      # 项目目录
+      - ${LOCAL_PROJECT_DIR}:${DOCKER_PROJECT_DIR}
+      # git密钥(输入一次,下次启动不用再输入)
+      # git config --global user.name "xxx"
+      # git config --global user.email "xxx@gmail.com"
+      # git config --global http.sslVerify false
+      # git config --global credential.helper store
+      - ./data/php-fpm-74-root:/root
+    working_dir: ${DOCKER_PROJECT_DIR}
+
+  nginx:
+    image: arm64v8/nginx:1.27-alpine-slim
+    container_name: nginx
+    hostname: nginx
+    user: root
+    privileged: true
+    restart: always
+    tty: true
+    environment:
+      - TZ=Asia/Shanghai
+    ports:
+      - "80:80"
+    networks:
+      - local
+    volumes: # 映射卷，格式为“宿主机路径:容器路径”
+      - ./conf/nginx:/etc/nginx # 映射Nginx配置文件
+      - ./logs/nginx:/var/log/nginx # 映射Nginx日志文件目录
+      - ${LOCAL_PROJECT_DIR}:${DOCKER_PROJECT_DIR} # 映射项目目录，即Nginx服务器的内容目录
+    command:
+      - /bin/sh
+      - -c
+      - |
+        ln -snf /usr/share/zoneinfo/Asia/Shanghai /etc/localtime
+        echo 'Asia/Shanghai' > /etc/timezone
+        nginx -g 'daemon off;'
+
+  redis:
+    image: redis:8-alpine
+    container_name: redis
+    hostname: redis
+    user: root
+    privileged: true
+    restart: always
+    tty: true
+    volumes:
+      - ./data/redis:/data:rw
+    #      - ./conf/redis/redis.conf:/root/redis/conf/redis.conf  # 映射Nginx配置文件
+    ports:
+      - "6379:6379"
+    networks:
+      - local
+    #command: redis-server --requirepass 123123 --appendonly yes
+
+  redis-node1:
+    # 集群至少需要3个节点
+    # redis-cli --cluster create --cluster-replicas 0 redis-node1:6379 redis-node2:6379 redis-node3:6379 -a '密码'
+    image: redis:8-alpine
+    container_name: redis-node1
+    hostname: redis-node1
+    user: root
+    privileged: true
+    restart: always
+    tty: true
+    volumes:
+      - ./data/redis-node1:/data:rw
+      - ./conf/redis-node1/redis.conf:/usr/local/etc/redis/redis.conf
+    command: ["redis-server", "/usr/local/etc/redis/redis.conf"]
+    networks:
+      - local
+
+  redis-node2:
+    image: redis:8-alpine
+    container_name: redis-node2
+    hostname: redis-node2
+    user: root
+    privileged: true
+    restart: always
+    tty: true
+    volumes:
+      - ./data/redis-node2:/data:rw
+      - ./conf/redis-node2/redis.conf:/usr/local/etc/redis/redis.conf
+    command: ["redis-server", "/usr/local/etc/redis/redis.conf"]
+    networks:
+      - local
+
+  redis-node3:
+    image: redis:8-alpine
+    container_name: redis-node3
+    hostname: redis-node3
+    user: root
+    privileged: true
+    restart: always
+    tty: true
+    volumes:
+      - ./data/redis-node3:/data:rw
+      - ./conf/redis-node3/redis.conf:/usr/local/etc/redis/redis.conf
+    command: ["redis-server", "/usr/local/etc/redis/redis.conf"]
+    networks:
+      - local
+
+  mysql84:
+    #SELECT @@GLOBAL.sql_mode;
+    #SELECT @@SESSION.sql_mode;
+    # 默认：ONLY_FULL_GROUP_BY,STRICT_TRANS_TABLES,NO_ZERO_IN_DATE,NO_ZERO_DATE,ERROR_FOR_DIVISION_BY_ZERO,NO_ENGINE_SUBSTITUTION
+    image: mysql:8.4.13
+    container_name: mysql84
+    hostname: mysql84
+    environment:
+      MYSQL_ROOT_PASSWORD: root
+    volumes:
+      - ./conf/mysql84/etc/my.cnf:/etc/my.cnf # 映射mysql配置文件
+      - ./data/mysql84:/var/lib/mysql
+    ports:
+      - "3306:3306"
+    networks:
+      - local
+
+  nacos:
+    image: nacos/nacos-server:v2.4.3-slim
+    container_name: nacos
+    privileged: true
+    tty: true
+    environment:
+      - NACOS_AUTH_ENABLE=false
+      - PREFER_HOST_MODE=hostname
+      - MODE=standalone
+      - SPRING_DATASOURCE_PLATFORM=mysql
+      - MYSQL_SERVICE_HOST=mysql84
+      - MYSQL_SERVICE_DB_NAME=nacos
+      - MYSQL_SERVICE_PORT=3306
+      - MYSQL_SERVICE_USER=root
+      - MYSQL_SERVICE_PASSWORD=root
+      - MYSQL_SERVICE_DB_PARAM=characterEncoding=utf8&connectTimeout=1000&socketTimeout=3000&autoReconnect=true&useUnicode=true&useSSL=false&serverTimezone=Asia/Shanghai&allowPublicKeyRetrieval=true
+    volumes:
+      #- ./conf/nacos:/home/nacos/conf
+      - ./logs/nacos:/home/nacos/logs
+    ports:
+      - "8848:8848"
+      - "19848:9848" #grpc端口
+    depends_on:
+      - mysql84
+    restart: always
+    networks:
+      - local
+
+  nacos3:
+    image: nacos/nacos-server:v3.0.1-slim
+    container_name: nacos3
+    privileged: true
+    tty: true
+    environment:
+      - NACOS_AUTH_ENABLE=false
+      - PREFER_HOST_MODE=hostname
+      - MODE=standalone
+      - NACOS_AUTH_TOKEN=VGhpc0lzTXlDdXN0b21TZWNyZXRLZXkwMTIzNDU2Nzg=
+      - NACOS_AUTH_IDENTITY_KEY=YWJjMTIzNDU2
+      - NACOS_AUTH_IDENTITY_VALUE=YWJjMTIzNDU2
+      - SPRING_DATASOURCE_PLATFORM=mysql
+      - MYSQL_SERVICE_HOST=mysql84
+      - MYSQL_SERVICE_DB_NAME=nacos3
+      - MYSQL_SERVICE_PORT=3306
+      - MYSQL_SERVICE_USER=root
+      - MYSQL_SERVICE_PASSWORD=root
+      - MYSQL_SERVICE_DB_PARAM=characterEncoding=utf8&connectTimeout=1000&socketTimeout=3000&autoReconnect=true&useUnicode=true&useSSL=false&serverTimezone=Asia/Shanghai&allowPublicKeyRetrieval=true
+    #    volumes:
+    #- ./conf/nacos:/home/nacos/conf
+    #- ./logs/nacos:/home/nacos/logs
+    ports:
+      - "8081:8080"
+      - "8849:8848"
+      - "19849:9848" #grpc端口
+    depends_on:
+      - mysql84
+    restart: always
+    networks:
+      - local
+
+  rabbitmq:
+    image: arm64v8/rabbitmq:4-alpine
+    container_name: rabbitmq
+    hostname: rabbitmq
+    environment:
+      - TZ=Asia/Shanghai
+    volumes:
+      - ./data/rabbitmq:/var/lib/rabbitmq
+      - ./conf/rabbitmq/rabbitmq_delayed_message_exchange-4.0.2.ez:/opt/rabbitmq/plugins/rabbitmq_delayed_message_exchange-4.0.2.ez
+    ports:
+      #- '5672:5672'
+      - "15672:15672"
+      #- '4369:4369'
+      #- '25672:25672'
+    networks:
+      - local
+    command:
+      - /bin/bash
+      - -c
+      - |
+        ln -snf /usr/share/zoneinfo/Asia/Shanghai /etc/localtime
+        echo 'Asia/Shanghai' > /etc/timezone
+        rabbitmq-plugins enable rabbitmq_delayed_message_exchange
+        rabbitmq-plugins enable rabbitmq_management
+        rabbitmq-server -detached
+        sleep 10s
+        rabbitmqctl add_user root root
+        rabbitmqctl set_user_tags root administrator
+        rabbitmqctl add_vhost dev
+        rabbitmqctl set_permissions -p dev root '.*' '.*' '.*'
+        tail -f /dev/null
+
+  mongodb:
+    image: mongodb/mongodb-community-server:8.0-ubi8
+    container_name: mongodb
+    hostname: mongodb
+    user: root
+    privileged: true
+    restart: always
+    tty: true
+    volumes:
+      - ./data/mongodb:/data/db
+    ports:
+      - "27017:27017"
+    networks:
+      - local
+
+  es: # TODO 插件,性能调优
+    # 设置密码: ./bin/elasticsearch-setup-passwords interactive
+    # 配置http访问: conf/es/elasticsearch.yml
+    # curl -u elastic:elastic "localhost:9200"
+    # curl -u elastic:elastic "localhost:9200/_cluster/health?pretty"
+    # curl -u elastic:elastic "localhost:9200/_cat/plugins?pretty"
+    # curl -u elastic:elastic "localhost:9200/_cat/indices?pretty"|grep hyperf
+    # curl -u elastic:elastic -XPUT 'http://localhost:9200/_cluster/settings' -H 'Content-Type: application/json' -d '{"persistent":{"action":{"auto_create_index":"true"}}}'
+    image: arm64v8/elasticsearch:8.16.2
+    container_name: es
+    hostname: es
+    environment:
+      - discovery.type=single-node
+      - cluster.name=docker-cluster
+      - xpack.security.enabled=true # 启用安全性
+      - xpack.security.authc.api_key.enabled=true # 启用 API Key 认证
+      - xpack.security.transport.ssl.enabled=false # 禁用传输加密（非生产环境）
+      - xpack.security.http.ssl.enabled=false # 禁用 HTTP SSL（非生产环境）
+      - ELASTIC_PASSWORD=elastic
+      - "ES_JAVA_OPTS=-Xms512m -Xmx512m"
+    ulimits:
+      memlock:
+        soft: -1
+        hard: -1
+    volumes:
+      - ./data/es:/usr/share/elasticsearch/data
+      - ./conf/es:/usr/share/elasticsearch/config
+      - ./logs/es:/usr/share/elasticsearch/logs
+    ports:
+      - "9200:9200"
+    networks:
+      - local
+
+  logstash:
+    # 给logstash配置es的ApiKey(推荐使用ApiKey代替账号密码)
+    # curl -u elastic:elastic -X POST "http://localhost:9200/_security/api_key" -H "Content-Type: application/json" -d'{"name":"logstash_key","role_descriptors":{"logstash_writer":{"cluster":["monitor"],"index":[{"names":["*"],"privileges":["write","create","create_index"]}]}}}'
+    image: arm64v8/logstash:8.16.2
+    container_name: logstash
+    hostname: logstash
+    #ports:
+    #  - '4560:4560'
+    privileged: true
+    environment:
+      - TZ=Asia/Shanghai
+    volumes:
+      - ./conf/logstash/config:/usr/share/logstash/config
+      - ./conf/logstash/pipeline/logstash.conf:/usr/share/logstash/pipeline/logstash.conf
+    depends_on:
+      - es
+    networks:
+      - local
+
+  kibana:
+    image: arm64v8/kibana:8.16.2
+    container_name: kibana
+    hostname: kibana
+    ports:
+      - "5601:5601"
+    privileged: true
+    depends_on:
+      - es
+    volumes:
+      - ./conf/kibana:/usr/share/kibana/config
+      - ./logs/kibana:/usr/share/kibana/logs
+      - ./data/kibana:/usr/share/kibana/data
+    networks:
+      - local
+
+  filebeat:
+    image: elastic/filebeat:8.16.2
+    container_name: filebeat
+    hostname: filebeat
+    privileged: true
+    environment:
+      - TZ=Asia/Shanghai
+    volumes:
+      # conf
+      - ./conf/filebeat/filebeat.yml:/usr/share/filebeat/filebeat.yml:ro # 将本地的 filebeat.yml 配置文件挂载到容器内指定位置，只读模式
+      - ./conf/filebeat/filebeat.reference.yml:/usr/share/filebeat/filebeat.reference.yml:ro
+      - ./conf/filebeat/fields.yml:/usr/share/filebeat/fields.yml:ro
+      - ./conf/filebeat/modules.d:/usr/share/filebeat/modules.d
+      # log
+      - ./logs/filebeat:/var/log:ro # 挂载主机的日志目录到容器内，以便 Filebeat 能访问到要采集的日志文件，只读模式，根据实际采集的日志位置调整挂载点
+      # data
+      - ./data/filebeat:/usr/share/filebeat/data
+      # 挂载日志给filebeat收集
+      - ./logs/nginx:/var/external-logs/nginx
+    networks:
+      - local
+
+  zipkin:
+    image: openzipkin/zipkin:3
+    container_name: zipkin
+    hostname: zipkin
+    ports:
+      - "9411:9411"
+    privileged: true
+    environment:
+      - TZ=Asia/Shanghai
+      - STORAGE_TYPE=elasticsearch
+      - ES_HOSTS=es:9200
+      - ES_USERNAME=elastic
+      - ES_PASSWORD=elastic
+    depends_on:
+      - es
+    networks:
+      - local
+
+  jenkins:
+    image: jenkins/jenkins:alpine-jdk21
+    container_name: jenkins
+    hostname: jenkins
+    user: root
+    privileged: true
+    restart: always
+    ports:
+      - "8080:8080"
+      - "50000:50000"
+    volumes:
+      - ./data/jenkins/data:/var/jenkins_home
+    networks:
+      - local
+
+  clickhouse:
+    image: bitnami/clickhouse:24.11.1
+    container_name: clickhouse
+    hostname: clickhouse
+    environment:
+      ALLOW_EMPTY_PASSWORD: yes
+    volumes:
+      - ./conf/clickhouse/etc:/opt/bitnami/clickhouse/etc
+      - ./data/clickhouse:/var/lib/clickhouse
+    ports:
+      - "8123:8123"
+    networks:
+      - local
+
+  pgsql:
+    image: bitnami/postgresql:17.2.0
+    container_name: pgsql
+    hostname: pgsql
+    restart: always
+    ports:
+      - "5432:5432"
+    networks:
+      - local
+    environment:
+      - POSTGRES_USER=root
+      - POSTGRES_PASSWORD=root
+    volumes:
+      - ./conf/pgsql:/opt/bitnami/postgresql/conf
+      - ./data/pgsql:/bitnami/postgresql/data
+
+  sonarqube:
+    # 默认账号密码: admin/admin
+    # brew install sonar-scanner 或 https://docs.sonarsource.com/sonarqube-server/latest/analyzing-source-code/scanners/sonarscanner/
+    # 安装php插件
+    image: sonarqube:lts-community
+    container_name: sonarqube
+    hostname: sonarqube
+    restart: always
+    ports:
+      - "9000:9000"
+    networks:
+      - local
+    environment:
+      - sonar.jdbc.username=root
+      - sonar.jdbc.password=root
+      - sonar.jdbc.url=jdbc:postgresql://pgsql:5432/sonar
+    volumes:
+      - ./data/sonarqube:/opt/sonarqube/data
+
+  open-webui:
+    image: dyrnq/open-webui
+    container_name: open-webui
+    hostname: open-webui
+    user: root
+    privileged: true
+    restart: always
+    tty: true
+    volumes:
+      - ./data/open-webui:/app/backend/data
+    ports:
+      - "3000:8080"
+    networks:
+      - local
+
+  # https://doris.apache.org/zh-CN/docs/gettingStarted/quick-start
+  # webui: http://localhost:8030
+  fe:
+    image: apache/doris:fe-ubuntu-2.1.7
+    hostname: fe
+    container_name: fe
+    environment:
+      - FE_SERVERS=fe1:127.0.0.1:9010
+      - FE_ID=1
+    volumes:
+      - ./conf/doris/be:/opt/apache-doris/be/conf
+      - ./data/doris/fe:/opt/apache-doris/fe/doris-meta
+      - ./logs/doris/fe:/opt/apache-doris/fe/log
+    network_mode: host
+
+  be:
+    image: apache/doris:be-ubuntu-2.1.7
+    hostname: be
+    container_name: be
+    user: root
+    privileged: true
+    tty: true
+    environment:
+      - FE_SERVERS=fe1:127.0.0.1:9010
+      - BE_ADDR=127.0.0.1:9050
+    volumes:
+      #- ./conf/doris/be/conf:/opt/apache-doris/be/conf
+      # disable swap（mac特殊处理）
+      - ./conf/doris/be/bin:/opt/apache-doris/be/bin
+      - ./data/doris/be:/opt/apache-doris/be/storage
+      - ./logs/doris/be:/opt/apache-doris/be/log
+    depends_on:
+      - fe
+    network_mode: host
+
+  rmqnamesrv:
+    # sh mqadmin topicList -n localhost:9876
+    # sh mqadmin updateTopic -n rmqnamesrv:9876 -t detect -c DefaultCluster -a +message.type=DELAY
+    # sh mqadmin consumerProgress -n localhost:9876
+    # sh mqadmin updateSubGroup -n rmqnamesrv:9876 -b rmqbroker:10911 -g dev
+    image: apache/rocketmq:5.3.1
+    hostname: rmqnamesrv
+    container_name: rmqnamesrv
+    #    ports:
+    #      - 9876:9876
+    environment:
+      - JAVA_OPT_EXT=-server -Xms256m -Xmx256m -Xmn128m
+    networks:
+      - local
+    command: sh mqnamesrv
+
+  rmqbroker:
+    image: apache/rocketmq:5.3.1
+    hostname: rmqbroker
+    container_name: rmqbroker
+    #    ports:
+    #      - 10909:10909
+    #      - 10911:10911
+    #      - 10912:10912
+    environment:
+      - NAMESRV_ADDR=rmqnamesrv:9876
+      - JAVA_OPT_EXT=-server -Xms256m -Xmx256m -Xmn128m
+    volumes:
+      - ./conf/rocketmq/broker/conf:/home/rocketmq/rocketmq-5.3.1/conf
+    depends_on:
+      - rmqnamesrv
+    networks:
+      - local
+    command: sh mqbroker
+
+  rmqproxy:
+    image: apache/rocketmq:5.3.1
+    hostname: rmqproxy
+    container_name: rmqproxy
+    networks:
+      - local
+    depends_on:
+      - rmqbroker
+      - rmqnamesrv
+    ports:
+      #- 18080:8080
+      - "8081:8081"
+    restart: on-failure
+    environment:
+      - NAMESRV_ADDR=rmqnamesrv:9876
+      - JAVA_OPT_EXT=-server -Xms256m -Xmx256m -Xmn128m
+    command: sh mqproxy
+
+  rmqdashboard:
+    image: apacherocketmq/rocketmq-dashboard
+    container_name: rmqdashboard
+    networks:
+      - local
+    environment:
+      - NAMESRV_ADDR=rmqnamesrv:9876
+      - JAVA_OPT_EXT=-server -Xms512m -Xmx512m -Xmn512m
+      - JAVA_OPTS=-Drocketmq.namesrv.addr=rmqnamesrv:9876
+    ports:
+      - "8090:8080"
+  minio:
+    image: elestio/minio
+    container_name: minio
+    # ARM64(Mac M系列)原生镜像，minio官方镜像同时支持amd64/arm64，无需额外换镜像
+    restart: always
+    ports:
+      - "19000:9000" # S3 API端口
+      - "19001:9001" # Web控制台端口
+    environment:
+      MINIO_ROOT_USER: root
+      MINIO_ROOT_PASSWORD: root123456
+    volumes:
+      - ./data/minio:/data
+    command: server /data --console-address ":9001"
+    # 可选：增加资源限制，Mac Docker Desktop 建议配置
+    deploy:
+      resources:
+        limits:
+          cpus: "2"
+          memory: 2G
+    networks:
+      - local
+networks:
+  local:
+    driver: bridge
+    ipam:
+      config:
+        - subnet: 172.19.0.0/16

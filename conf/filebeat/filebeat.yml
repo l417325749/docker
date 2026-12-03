@@ -1,0 +1,23 @@
+filebeat.config:
+  modules:
+    path: ${path.config}/modules.d/*.yml
+    reload.enabled: true
+
+processors:
+  - add_cloud_metadata: ~
+  - add_docker_metadata: ~
+
+output.elasticsearch:
+  hosts: ["http://es:9200"]
+  username: "elastic"
+  password: "elastic"
+  index: "filebeat-nginx-%{+yyyy.MM}"
+
+# 设置模板名称和模式
+setup.template.name: "custom-filebeat"
+setup.template.pattern: "custom-filebeat-*"
+
+# 可选：如果需要自定义模板设置，可以启用以下部分
+setup.template.settings:
+  index.number_of_shards: 1
+  index.number_of_replicas: 1

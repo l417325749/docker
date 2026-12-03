@@ -1,0 +1,10 @@
+/data
+/logs
+/.idea
+/.vscode
+/*.code-workspace
+/conf/php*root
+/conf/pgsql
+/conf/sonarqube
+/conf/nginx/conf.d/*
+!/conf/nginx/conf.d/default.conf
