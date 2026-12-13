@@ -102,5 +102,5 @@ docker exec -it php-cli-82 /bin/bash -c "ps -ef | grep 'RescueBaseService.Master
 |                    | jenkins/jenkins:alpine-jdk21              | 🌟         |                                                                                                                   |
 | gitlab             | //todo                                    | 🌟         |                                                                                                                   |
 |                    | sonarqube:lts-community                   | ☆          |                                                                                                                   |
-|                    | bitnami/postgresql:17.2.0                 | ☆          |                                                                                                                   |
-|                    | bitnami/clickhouse:24.11.1                | ☆          |                                                                                                                   |
+|                    | postgres:18.7-alpine3.25                  | ☆          |                                                                                                                   |
+|                    | clickhouse/clickhouse-server:26.9-distroless                | ☆          |                                                                                                                   |
